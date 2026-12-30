@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html lang="ja" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <script>
+
+    </script>
+    <style>
+        table {
+            border-collapse: collapse;
+            margin-left: 50px;
+        }
+
+        caption {
+            font-weight: bold;
+            padding-bottom: 6px;
+            font-size: 24px;
+            text-align: left;
+        }
+
+        th, td {
+            border: 1px solid;
+            padding: 6px 10px;
+            font-size: 18px;
+            width: 120px;
+            height: 22px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        input {
+            font-size: 18px;
+        }
+
+        select {
+            font-size: 18px;
+        }
+
+        .check {
+            transform: scale(1.5);
+        }
+
+        input {
+            font-size: 18px;
+        }
+
+
+        h1 {
+            text-align: left;
+            margin-left: 50px;
+        }
+
+        #btnContainer {
+            margin-left: 50px;
+        }
+
+        #btn {
+            padding: 12px 24px;
+            font-size: 20px;
+            margin-top: 3px;
+        }
+
+            #btn:hover {
+                cursor: pointer;
+            }
+
+            #btn:active {
+                transform: translateY(2px);
+            }
+
+        #downloadurl {
+            font-size: 20px;
+        }
+
+        #circle {
+            display: none;
+        }
+    </style>
+    <title>レシート表ダウンロード</title>
+</head>
+<body id="b">
+
+    <h1>レシート表ダウンロード</h1>
+    <form id="enterValues">
+        <table border="1">
+            <caption>選択項目</caption>
+            <tr>
+                <th>開始年月日</th>
+                <th>終了年月日</th>
+                <th>&nbsp;</th>
+                <th>日付なし</th>
+                <th>印字営業所名</th>
+                <th>印字順序</th>
+            </tr>
+            <tr>
+                <td><input type="date" name="begindate" id="begindate"></td>
+                <td><input type="date" name="enddate" id="enddate"></td>
+                <td></td>
+                <td><input type="checkbox" class="check" name="dateinvalid" id="" /></td>
+                <td>
+                    <select name="center" id="center">
+                        <option name="057200前熊センター">057200前熊センター</option>
+                        <option name="057201砂子センター">057201砂子センター</option>
+                    </select>
+                </td>
+                <td><input type="checkbox" class="check" name="orderinvalid" id="orderinvalid" /></td>
+            </tr>
+        </table>
+    </form>
+    <div id="btnContainer">
+        <p><button id="btn" onclick="getDownload()">ダウンロード</button></p>
+    </div>
+    <div id="circle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="48" height="48" fill="#2589d0">
+            <circle cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin="0" />
+            </circle>
+            <circle transform="rotate(45 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".125s" />
+            </circle>
+            <circle transform="rotate(90 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".25s" />
+            </circle>
+            <circle transform="rotate(135 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".375s" />
+            </circle>
+            <circle transform="rotate(180 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".5s" />
+            </circle>
+            <circle transform="rotate(225 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".625s" />
+            </circle>
+            <circle transform="rotate(270 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".75s" />
+            </circle>
+            <circle transform="rotate(315 12 12)" cx="12" cy="2" r="2" opacity=".1">
+                <animate attributeName="opacity" from="1" to=".1" dur="1s" repeatCount="indefinite" begin=".875s" />
+            </circle>
+        </svg>
+    </div>
+    <script>
+        let btnContainer = document.getElementById('btnContainer');
+        let btn = document.getElementById('btn');
+        let circle = document.getElementById('circle');
+        let enterValues = document.getElementById('enterValues');
+        let b = document.getElementById('b');
+        btn.addEventListener('click', function() {
+            if (enterValues.begindate.value != "" && enterValues.enddate.value != "") {
+                if (!(Boolean(islatterdaylater(enterValues.begindate.value, enterValues.enddate.value)))) {
+                    circle.style.display = 'flex';
+                    circle.style.justifyContent = 'center';
+                    circle.style.alignItems = 'middle';
+                    b.style.opacity = 0.6;
+                    btnContainer.inert = true;
+                } else {
+                    alert('日付が逆転してます');
+                }
+            } else {
+                alert('日付が空白です');
+            }
+
+
+        });
+
+        function getDownload() {
+            if (enterValues.begindate.value != "" && enterValues.enddate.value != "" && !(Boolean(islatterdaylater(enterValues.begindate.value, enterValues.enddate.value)))) {
+                google.script.run
+
+                    .withSuccessHandler(function (resource) {
+                        if (resource.status) {
+                            circle.style.display = 'none';
+                            b.style.opacity = 1;
+                            btnContainer.inert = false;
+                        }
+
+                        onSuccess(resource);
+
+                    })
+                    .withFailureHandler(function(err) {
+                        circle.style.display = 'none';
+                        b.style.opacity = 1;
+                        btnContainer.inert = false;
+                        console.error(err);
+                    }).mainFunction([[enterValues.begindate.value], [enterValues.enddate.value], [""], [enterValues.dateinvalid.checked], [enterValues.center.value], [enterValues.orderinvalid.checked]])
+            }
+
+        }
+
+        function onSuccess(resource) {
+            let byteCharacters = atob(resource.base64);
+            let byteNumbers = new Array(byteCharacters.length);
+
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+
+            let byteArray = new Uint8Array(byteNumbers);
+
+            let blob = new Blob([byteArray], { type: resource.mimeType });
+
+            let url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = resource.joinFileName; // ファイル名を指定（必須）
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            // 少し待ってからメモリを解放（即座に消すとダウンロードに失敗することがある）
+            setTimeout(() => URL.revokeObjectURL(url), 120000);
+
+        }
+
+        function islatterdaylater(formerday, latterday) {
+            formerday = new Date(formerday);
+            latterday = new Date(latterday);
+            let timestamp1 = Math.floor(formerday.getTime() / 1000);
+            let timestamp2 = Math.floor(latterday.getTime() / 1000);
+
+            if (timestamp2 - timestamp1 < 0) {
+                return true;
+            }
+            return false;
+        }
+
+    </script>
+
+</body>
+</html>
